@@ -307,10 +307,10 @@ if ('grade' in cleanPatch) {
           <span><b>{career.label}</b><small>UNNE · FACULTAD DE INGENIERÍA</small></span>
         </button>
         <nav className="nav">
-          <NavButton active={view === 'carrera'} onClick={() => setView('carrera')}>Carrera</NavButton>
-          <NavButton active={view === 'mapa'} onClick={() => setView('mapa')}>Mapa</NavButton>
-          <NavButton active={view === 'stats'} onClick={() => setView('stats')}>Stats</NavButton>
-          <NavButton active={view === 'settings'} onClick={() => setView('settings')}>⚙</NavButton>
+          <NavButton active={view === 'carrera'} onClick={() => setView('carrera')} icon="▦">Carrera</NavButton>
+          <NavButton active={view === 'mapa'} onClick={() => setView('mapa')} icon="⌘">Mapa</NavButton>
+          <NavButton active={view === 'stats'} onClick={() => setView('stats')} icon="↗">Estadísticas</NavButton>
+          <NavButton active={view === 'settings'} onClick={() => setView('settings')} icon="⚙">Ajustes</NavButton>
         </nav>
       </header>
 
@@ -338,6 +338,7 @@ if ('grade' in cleanPatch) {
           </div>
         </section>
 
+        <div className={`view-transition view-${view}`} key={view}>
         {view === 'carrera' && (
           <>
             <section className="metrics">
@@ -368,6 +369,7 @@ if ('grade' in cleanPatch) {
         {view === 'mapa' && <MapView subjects={subjects} profile={profile} onOpen={setSelected} getEligibility={getEligibility} getStatus={getStatus} byCode={byCode} justApproved={justApproved} />}
         {view === 'stats' && <StatsView subjects={subjects} profile={profile} progress={progress} career={career} getStatus={getStatus} />}
         {view === 'settings' && <SettingsView state={state} career={career} careerKey={careerKey} orientation={orientation} orientationSet={orientationSet} onReset={doReset} onImport={doImport} onExport={() => exportState(state)} onChangeCareer={() => setShowCareerPicker(true)} />}
+        </div>
       </main>
 
       {showCareerPicker && <CareerPickerModal current={careerKey} onSelect={key => { selectCareer(key); setShowCareerPicker(false); }} onClose={() => setShowCareerPicker(false)} />}
@@ -392,32 +394,49 @@ if ('grade' in cleanPatch) {
 
 function Welcome({ onSelect }) {
   const choices = [
-    { ...CAREERS.civil, icon: '⌂', eyebrow: 'ESTRUCTURAS · OBRAS', note: '4 orientaciones' },
-    { ...CAREERS.electromecanica, icon: 'ϟ', eyebrow: 'ELECTRICIDAD · MÁQUINAS', note: '3 opciones' },
-    { ...CAREERS.mecanica, icon: '⚙', eyebrow: 'MÁQUINAS · PRODUCCIÓN', note: 'Máquinas Agrícolas' },
+    { ...CAREERS.civil, icon: '⌂', eyebrow: 'ESTRUCTURAS · OBRAS', note: '4 orientaciones', detail: 'Diseñá, construí y proyectá.' },
+    { ...CAREERS.electromecanica, icon: 'ϟ', eyebrow: 'ELECTRICIDAD · MÁQUINAS', note: '3 opciones', detail: 'Energía, automatización y sistemas.' },
+    { ...CAREERS.mecanica, icon: '⚙', eyebrow: 'MÁQUINAS · PRODUCCIÓN', note: 'Máquinas Agrícolas', detail: 'Mecánica aplicada e innovación.' },
   ];
   return <div className="welcome-screen">
-    <div className="welcome-shell tech-frame">
-      <div className="welcome-brand"><span className="welcome-mark">FI</span><div><b>Trackeador de Ingeniería</b><small>FACULTAD DE INGENIERÍA · UNNE</small></div></div>
-      <div className="welcome-kicker-row"><span className="kicker">SEGUIMIENTO ACADÉMICO</span><span className="welcome-pill">v5 · MULTICARRERA</span></div>
-      <h1>Tu carrera. Tus correlativas. Tu progreso.</h1>
-      <p className="welcome-lead">Elegí tu ingeniería y tené el plan de estudios organizado por año y cuatrimestre. Marcá una materia como <b>regular</b> o <b>aprobada</b> y el trackeador va conectando las correlativas para mostrarte qué materias podés cursar.</p>
-      <div className="welcome-features"><span><b>01</b> Plan de estudios completo</span><span><b>02</b> Correlativas conectadas</span><span><b>03</b> Notas y fechas</span><span><b>04</b> Avance y estadísticas</span></div>
+    <div className="welcome-orbit orbit-one"/><div className="welcome-orbit orbit-two"/>
+    <div className="welcome-shell tech-frame welcome-enter">
+      <div className="welcome-brand"><span className="welcome-mark"><span>FI</span><i/></span><div><b>UNNE Engineering Tracker</b><small>FACULTAD DE INGENIERÍA · UNNE</small></div><span className="welcome-local"><i/> LOCAL · PRIVADO</span></div>
+      <div className="welcome-layout">
+        <div className="welcome-copy">
+          <div className="welcome-kicker-row"><span className="kicker">TU ESPACIO ACADÉMICO</span><span className="welcome-pill">MULTICARRERA</span></div>
+          <h1>Tu ingeniería,<br/><span>en perspectiva.</span></h1>
+          <p className="welcome-lead">Una forma más clara de organizar tu carrera. Seguí materias, correlativas y objetivos desde un solo lugar, a tu ritmo.</p>
+          <div className="welcome-feature-list">
+            <div><span className="feature-icon">↗</span><span><b>Visualizá tu avance</b><small>Progreso y estadísticas de tu plan.</small></span></div>
+            <div><span className="feature-icon">⌘</span><span><b>Entendé las correlativas</b><small>Descubrí qué podés cursar y qué te falta.</small></span></div>
+            <div><span className="feature-icon">✓</span><span><b>Todo queda en tu navegador</b><small>Sin cuenta. Exportá tu respaldo cuando quieras.</small></span></div>
+          </div>
+        </div>
+        <div className="welcome-preview" aria-hidden="true">
+          <div className="preview-top"><span><i/> TU PANEL ACADÉMICO</span><span>01 / 05</span></div>
+          <div className="preview-progress"><div><small>AVANCE DE CARRERA</small><b>68<span>%</span></b></div><div className="preview-ring"><span>68%</span></div></div>
+          <div className="preview-bar"><i/></div>
+          <div className="preview-mini-grid"><div><small>APROBADAS</small><b>26</b><span>materias</span></div><div><small>PROMEDIO</small><b>8.42</b><span>con nota</span></div></div>
+          <div className="preview-subjects"><div><span className="mini-state passed">✓</span><span><b>Resistencia de Materiales</b><small>APROBADA</small></span><strong>09</strong></div><div><span className="mini-state current">◉</span><span><b>Hormigón Armado</b><small>EN CURSO</small></span><strong>—</strong></div><div><span className="mini-state locked">⌁</span><span><b>Proyecto Final</b><small>POR DESBLOQUEAR</small></span><strong>···</strong></div></div>
+          <div className="preview-foot"><span>PLAN DE ESTUDIOS</span><span>SYNC LOCAL <i/></span></div>
+        </div>
+      </div>
       <div className="welcome-divider" />
-      <div className="welcome-select-head"><div><span className="kicker">PRIMER PASO</span><h2>¿Qué ingeniería estudiás?</h2></div><span className="welcome-select-hint">Elegí una para comenzar</span></div>
-      <div className="career-choices">
-        {choices.map(c => <button key={c.key} className={`career-choice ${c.key}`} onClick={() => onSelect(c.key)}>
+      <div className="welcome-select-head"><div><span className="kicker">EMPEZÁ POR ACÁ</span><h2>¿Qué ingeniería estudiás?</h2><p>Elegí tu carrera para personalizar el plan de estudios.</p></div><span className="welcome-select-hint">3 carreras disponibles <b>↓</b></span></div>
+      <div className="career-choices welcome-careers">
+        {choices.map((c, i) => <button key={c.key} style={{'--delay': `${i * 90}ms`}} className={`career-choice ${c.key} welcome-choice`} onClick={() => onSelect(c.key)}>
           <span className="career-choice-mark"><span>{c.icon}</span><small>{c.short}</small></span>
-          <span className="career-choice-copy"><small>{c.eyebrow}</small><b>{c.label}</b><em>{c.note}</em></span>
-          <span className="choice-arrow">→</span>
+          <span className="career-choice-copy"><small>{c.eyebrow}</small><b>{c.label}</b><em>{c.detail}</em><i>{c.note}</i></span>
+          <span className="choice-arrow">↗</span>
         </button>)}
       </div>
-      <div className="welcome-bottom"><span>Guardado local · sin cuenta</span><span>Proyecto independiente</span><span>© {new Date().getFullYear()} Santino Cuadra</span></div>
+      <div className="welcome-bottom"><span><i/> Guardado local · sin cuenta</span><span>Proyecto independiente</span><span>© {new Date().getFullYear()} Santino Cuadra</span></div>
     </div>
   </div>;
 }
 
-function NavButton({ active, onClick, children }) { return <button className={active ? 'nav-btn active' : 'nav-btn'} onClick={onClick}>{children}</button>; }
+function NavButton({ active, onClick, children, icon }) { return <button className={active ? 'nav-btn active' : 'nav-btn'} onClick={onClick}><span className="nav-icon">{icon}</span><span>{children}</span><i className="nav-active-line"/></button>; }
 function Metric({ icon, value, label, sub }) { return <div className="metric"><span>{icon}</span><div><b>{value}</b><strong>{label}</strong><small>{sub}</small></div></div>; }
 function Milestone({ title, sub, checked, onClick }) { return <button className={`milestone ${checked ? 'done' : ''}`} onClick={onClick}><span>{checked ? '✓' : '○'}</span><div><b>{title}</b><small>{sub}</small></div></button>; }
 
